@@ -645,8 +645,7 @@ namespace PatternFit
             }
             catch (Exception ex)
             {
-                MessageBox.Show($"Không thể thêm mã hàng (có thể bị trùng mã):
-{ex.Message}", "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show($"Không thể thêm mã hàng (có thể bị trùng mã):\n{ex.Message}", "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
 
@@ -666,8 +665,7 @@ namespace PatternFit
             }
             catch (Exception ex)
             {
-                MessageBox.Show($"Lỗi cập nhật:
-{ex.Message}", "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show($"Lỗi cập nhật:\n{ex.Message}", "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
 
