@@ -1,4 +1,4 @@
-name: Build PatternFit Windows EXE
+name: Build PatternFit Windows EXE (32-bit & 64-bit)
 
 on:
   push:
@@ -10,6 +10,9 @@ permissions:
 
 jobs:
   build-windows:
+    strategy:
+      matrix:
+        rid: [ win-x64, win-x86 ]
     runs-on: windows-latest
 
     steps:
@@ -22,32 +25,28 @@ jobs:
           dotnet-version: '8.0.x'
 
       - name: Restore dependencies
-        run: dotnet restore PatternFit.csproj
+        run: dotnet restore PatternFit.csproj -r ${{ matrix.rid }}
 
-      - name: Publish Single-File EXE (Self-Contained)
+      - name: Publish Single-File EXE (${{ matrix.rid }})
         run: >
           dotnet publish PatternFit.csproj
           -c Release
-          -r win-x64
+          -r ${{ matrix.rid }}
           --self-contained true
           -p:PublishSingleFile=true
           -p:IncludeNativeLibrariesForSelfExtract=true
           -p:EnableCompressionInSingleFile=true
           -o publish_output
 
-      - name: Remove debug symbols (.pdb)
+      - name: Rename EXE with Architecture
         shell: pwsh
-        run: Remove-Item "publish_output/*.pdb" -ErrorAction SilentlyContinue
+        run: |
+          Remove-Item "publish_output/*.pdb" -ErrorAction SilentlyContinue
+          Move-Item "publish_output/PatternFit.exe" "publish_output/PatternFit-${{ matrix.rid }}.exe"
 
-      - name: Upload PatternFit.exe Artifact
+      - name: Upload Artifact (${{ matrix.rid }})
         uses: actions/upload-artifact@v4
         with:
-          name: PatternFit-Windows-x64
-          path: publish_output/PatternFit.exe
+          name: PatternFit-${{ matrix.rid }}
+          path: publish_output/PatternFit-${{ matrix.rid }}.exe
           if-no-files-found: error
-
-      - name: Create GitHub Release (Optional on Tag)
-        if: startsWith(github.ref, 'refs/tags/')
-        uses: softprops/action-gh-release@v2
-        with:
-          files: publish_output/PatternFit.exe
