@@ -9,7 +9,6 @@ namespace PatternFit
 {
     public class MainForm : Form
     {
-        // Tăng kích thước phông chữ toàn bộ phần mềm để dễ đọc
         private readonly Font MainFont = new Font("Times New Roman", 13F, FontStyle.Regular);
         private readonly Font BoldFont = new Font("Times New Roman", 13F, FontStyle.Bold);
         private readonly Font HeaderFont = new Font("Times New Roman", 12F, FontStyle.Bold);
@@ -70,20 +69,24 @@ namespace PatternFit
                 Minimum = minVal,
                 Maximum = 999999m,
                 Value = defaultVal,
-                // Căn trái trong ô nhập để số không bị trượt/nhảy khuất khi gõ nhiều chữ số
                 TextAlign = HorizontalAlignment.Left,
                 Margin = new Padding(4, 6, 18, 6)
             };
 
-            // Bôi đen toàn bộ giá trị khi Focus hoặc Click vào để nhập đè mượt mà, không nhảy con trỏ
+            // Lấy TextBox nội bộ của NumericUpDown để bôi đen an toàn, không lỗi CS1061
+            TextBox? innerTextBox = num.Controls.Count > 1 ? num.Controls[1] as TextBox : null;
+
             num.Enter += (s, e) => BeginInvoke(new Action(() => num.Select(0, num.Text.Length)));
-            num.MouseUp += (s, e) =>
+            if (innerTextBox != null)
             {
-                if (e.Button == MouseButtons.Left && num.SelectionLength == 0)
+                innerTextBox.MouseUp += (s, e) =>
                 {
-                    num.Select(0, num.Text.Length);
-                }
-            };
+                    if (e.Button == MouseButtons.Left && innerTextBox.SelectionLength == 0)
+                    {
+                        innerTextBox.SelectAll();
+                    }
+                };
+            }
             return num;
         }
 
@@ -337,7 +340,6 @@ namespace PatternFit
                         }
                         else
                         {
-                            // Tại ô cuối cùng (Độ tiêu hao), nhấn Enter sẽ thực hiện lưu
                             if (_selectedThongSoId == null) AddThongSo();
                             else UpdateThongSo();
                         }
@@ -371,7 +373,6 @@ namespace PatternFit
                 EnableHeadersVisualStyles = false
             };
 
-            // Thiết lập màu sắc tương phản rõ nét giữa Tiêu đề cột, Hàng thường và Hàng được chọn
             dgvThongSo.ColumnHeadersDefaultCellStyle.Font = HeaderFont;
             dgvThongSo.ColumnHeadersDefaultCellStyle.BackColor = Color.FromArgb(30, 58, 95);
             dgvThongSo.ColumnHeadersDefaultCellStyle.ForeColor = Color.White;
@@ -705,7 +706,6 @@ namespace PatternFit
             txtTimKiem = new TextBox { Font = _mainFont, Width = 280, Location = new Point(560, 92) };
             txtTimKiem.TextChanged += (s, e) => LoadData();
 
-            // Enter trong ô Mã hàng sẽ lưu nhanh
             txtCode.KeyDown += (s, e) =>
             {
                 if (e.KeyCode == Keys.Enter)
@@ -740,7 +740,6 @@ namespace PatternFit
                 EnableHeadersVisualStyles = false
             };
 
-            // Thiết lập màu sắc tương phản cao cho bảng Mã hàng (tiêu đề xanh đậm chữ trắng, hàng xen kẽ rõ nét)
             dgvMaHang.ColumnHeadersDefaultCellStyle.Font = _headerFont;
             dgvMaHang.ColumnHeadersDefaultCellStyle.BackColor = Color.FromArgb(30, 58, 95);
             dgvMaHang.ColumnHeadersDefaultCellStyle.ForeColor = Color.White;
@@ -784,7 +783,6 @@ namespace PatternFit
                     item.IsActive ? "Sử dụng" : "Không sử dụng"
                 );
 
-                // Tô màu chữ trạng thái để phân biệt nhanh
                 dgvMaHang.Rows[rowIdx].Cells["IsActive"].Style.ForeColor = item.IsActive
                     ? Color.FromArgb(22, 101, 52)
                     : Color.FromArgb(153, 27, 27);
