@@ -9,10 +9,11 @@ namespace PatternFit
 {
     public class MainForm : Form
     {
-        private readonly Font MainFont = new Font("Times New Roman", 11F, FontStyle.Regular);
-        private readonly Font BoldFont = new Font("Times New Roman", 11F, FontStyle.Bold);
-        private readonly Font HeaderFont = new Font("Times New Roman", 10.5F, FontStyle.Bold);
-        private readonly Font NoteFont = new Font("Times New Roman", 9.5F, FontStyle.Italic);
+        // Tăng kích thước phông chữ toàn bộ phần mềm để dễ đọc
+        private readonly Font MainFont = new Font("Times New Roman", 13F, FontStyle.Regular);
+        private readonly Font BoldFont = new Font("Times New Roman", 13F, FontStyle.Bold);
+        private readonly Font HeaderFont = new Font("Times New Roman", 12F, FontStyle.Bold);
+        private readonly Font NoteFont = new Font("Times New Roman", 11F, FontStyle.Italic);
 
         private Button btnMaHang = null!;
         private ComboBox cboMaHang = null!;
@@ -40,8 +41,8 @@ namespace PatternFit
         public MainForm()
         {
             Text = "PatternFit - Quản lý Thông số May đo";
-            Size = new Size(1380, 760);
-            MinimumSize = new Size(1280, 680);
+            Size = new Size(1460, 800);
+            MinimumSize = new Size(1340, 720);
             StartPosition = FormStartPosition.CenterScreen;
             Font = MainFont;
             BackColor = Color.White;
@@ -57,25 +58,28 @@ namespace PatternFit
             LoadActiveMaHangCombo();
         }
 
-        private NumericUpDown CreateSpecNumeric(int width, decimal minVal, decimal defaultVal = 0m)
+        private NumericUpDown CreateSpecNumeric(decimal minVal, decimal defaultVal = 0m)
         {
             var num = new NumericUpDown
             {
                 Font = MainFont,
-                Width = width,
+                MinimumSize = new Size(140, 32),
+                Height = 32,
                 DecimalPlaces = 4,
                 Increment = 0.1m,
                 Minimum = minVal,
                 Maximum = 999999m,
                 Value = defaultVal,
-                TextAlign = HorizontalAlignment.Right,
-                Margin = new Padding(3, 5, 16, 5)
+                // Căn trái trong ô nhập để số không bị trượt/nhảy khuất khi gõ nhiều chữ số
+                TextAlign = HorizontalAlignment.Left,
+                Margin = new Padding(4, 6, 18, 6)
             };
 
-            num.Enter += (s, e) => num.Select(0, num.Text.Length);
-            num.MouseDown += (s, e) =>
+            // Bôi đen toàn bộ giá trị khi Focus hoặc Click vào để nhập đè mượt mà, không nhảy con trỏ
+            num.Enter += (s, e) => BeginInvoke(new Action(() => num.Select(0, num.Text.Length)));
+            num.MouseUp += (s, e) =>
             {
-                if (e.Button == MouseButtons.Left)
+                if (e.Button == MouseButtons.Left && num.SelectionLength == 0)
                 {
                     num.Select(0, num.Text.Length);
                 }
@@ -91,18 +95,18 @@ namespace PatternFit
             Panel pnlTop = new Panel
             {
                 Dock = DockStyle.Top,
-                Height = 56,
-                Padding = new Padding(12, 10, 12, 6),
-                BackColor = Color.FromArgb(245, 247, 250)
+                Height = 64,
+                Padding = new Padding(14, 12, 14, 8),
+                BackColor = Color.FromArgb(241, 245, 249)
             };
 
             btnMaHang = new Button
             {
                 Text = "Mã hàng",
                 Font = BoldFont,
-                Width = 130,
-                Height = 34,
-                Location = new Point(12, 11),
+                Width = 145,
+                Height = 38,
+                Location = new Point(14, 13),
                 BackColor = Color.FromArgb(30, 58, 95),
                 ForeColor = Color.White,
                 FlatStyle = FlatStyle.Flat,
@@ -116,15 +120,15 @@ namespace PatternFit
                 Text = "Chọn Mã hàng:",
                 Font = BoldFont,
                 AutoSize = true,
-                Location = new Point(162, 18)
+                Location = new Point(178, 20)
             };
 
             cboMaHang = new ComboBox
             {
                 Font = MainFont,
                 DropDownStyle = ComboBoxStyle.DropDownList,
-                Width = 400,
-                Location = new Point(275, 14)
+                Width = 440,
+                Location = new Point(310, 16)
             };
             cboMaHang.SelectedIndexChanged += (s, e) => OnMaHangSelected();
 
@@ -132,10 +136,10 @@ namespace PatternFit
             {
                 Text = $"CSDL: {Path.GetFileName(DatabaseHelper.DbPath)}",
                 Font = NoteFont,
-                ForeColor = Color.DimGray,
+                ForeColor = Color.FromArgb(71, 85, 105),
                 AutoSize = true,
                 Anchor = AnchorStyles.Top | AnchorStyles.Right,
-                Location = new Point(1200, 19)
+                Location = new Point(1250, 22)
             };
 
             pnlTop.Controls.Add(btnMaHang);
@@ -151,11 +155,10 @@ namespace PatternFit
                 Text = "Thông số kỹ thuật",
                 Font = BoldFont,
                 Dock = DockStyle.Top,
-                Height = 192,
-                Padding = new Padding(12, 10, 12, 10)
+                Height = 225,
+                Padding = new Padding(14, 12, 14, 12)
             };
 
-            // Bố cục chính 2 cột: Cột trái (ô nhập liệu) - Cột phải (nhóm nút xếp dọc)
             TableLayoutPanel tlpMain = new TableLayoutPanel
             {
                 Dock = DockStyle.Fill,
@@ -164,20 +167,20 @@ namespace PatternFit
                 Margin = new Padding(0)
             };
             tlpMain.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
-            tlpMain.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 148F));
+            tlpMain.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 162F));
             tlpMain.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
 
             // --- CỘT BÊN TRÁI: CÁC Ô NHẬP LIỆU + GHI CHÚ ---
             Panel pnlLeftInputs = new Panel
             {
                 Dock = DockStyle.Fill,
-                Padding = new Padding(4, 2, 10, 2)
+                Padding = new Padding(4, 4, 12, 4)
             };
 
             TableLayoutPanel tlpFields = new TableLayoutPanel
             {
                 Dock = DockStyle.Top,
-                Height = 86,
+                Height = 104,
                 ColumnCount = 6,
                 RowCount = 2
             };
@@ -196,38 +199,39 @@ namespace PatternFit
                 Font = MainFont,
                 AutoSize = true,
                 Anchor = AnchorStyles.Left,
-                Margin = new Padding(2, 8, 6, 4)
+                Margin = new Padding(2, 10, 8, 6)
             };
 
-            // Hàng 1
+            // Hàng 1: Tên thông số -> TS ban đầu (cm) -> TS trên Rập (cm)
             Label lblTen = MakeFieldLabel("Tên thông số:");
             txtTenThongSo = new TextBox
             {
                 Font = MainFont,
                 Dock = DockStyle.Fill,
-                Margin = new Padding(3, 5, 16, 5)
+                MinimumSize = new Size(160, 32),
+                Margin = new Padding(4, 6, 18, 6)
             };
 
             Label lblBanDau = MakeFieldLabel("TS ban đầu (cm):");
-            numTsBanDau = CreateSpecNumeric(150, 0m, 0m);
+            numTsBanDau = CreateSpecNumeric(0m, 0m);
             numTsBanDau.Dock = DockStyle.Fill;
 
             Label lblTrenRap = MakeFieldLabel("TS trên Rập (cm):");
-            numTsTrenRap = CreateSpecNumeric(150, 0m, 0m);
+            numTsTrenRap = CreateSpecNumeric(0m, 0m);
             numTsTrenRap.Dock = DockStyle.Fill;
 
-            // Hàng 2
+            // Hàng 2: Đo thực tế (cm) -> Độ Co (%) -> Độ tiêu hao (cm)
             Label lblThucTe = MakeFieldLabel("Đo thực tế (cm):");
-            numDoThucTe = CreateSpecNumeric(150, 0m, 0m);
+            numDoThucTe = CreateSpecNumeric(0m, 0m);
             numDoThucTe.Dock = DockStyle.Fill;
 
             Label lblDoCo = MakeFieldLabel("Độ Co (%):");
-            numDoCo = CreateSpecNumeric(150, -100m, 0m);
+            numDoCo = CreateSpecNumeric(-100m, 0m);
             numDoCo.Maximum = 100m;
             numDoCo.Dock = DockStyle.Fill;
 
             Label lblTieuHao = MakeFieldLabel("Độ tiêu hao (cm):");
-            numDoTieuHao = CreateSpecNumeric(150, -999m, 0.2m);
+            numDoTieuHao = CreateSpecNumeric(-999m, 0.2m);
             numDoTieuHao.Dock = DockStyle.Fill;
 
             tlpFields.Controls.Add(lblTen, 0, 0);
@@ -246,11 +250,11 @@ namespace PatternFit
 
             Label lblNoteDoCo = new Label
             {
-                Text = "* Ghi chú Độ Co (%): Số dương (+) là vải co, số âm (-) là vải dãn. Độ tiêu hao mặc định là 0.2 cm.",
+                Text = "* Ghi chú Độ Co (%): Số dương (+) là vải co, số âm (-) là vải dãn. Độ tiêu hao mặc định là 0.2 cm. (Nhấn Enter để chuyển ô tiếp theo)",
                 Font = NoteFont,
                 ForeColor = Color.FromArgb(153, 27, 27),
                 AutoSize = true,
-                Location = new Point(6, 102)
+                Location = new Point(6, 122)
             };
 
             pnlLeftInputs.Controls.Add(lblNoteDoCo);
@@ -260,8 +264,7 @@ namespace PatternFit
             Panel pnlRightButtons = new Panel
             {
                 Dock = DockStyle.Fill,
-                Padding = new Padding(10, 2, 2, 2),
-                BorderStyle = BorderStyle.None
+                Padding = new Padding(10, 2, 2, 2)
             };
 
             Button CreateActionBtn(string text, int top, Color? backColor = null, bool enabled = true)
@@ -269,9 +272,9 @@ namespace PatternFit
                 var btn = new Button
                 {
                     Text = text,
-                    Font = backColor.HasValue ? BoldFont : MainFont,
-                    Width = 124,
-                    Height = 32,
+                    Font = BoldFont,
+                    Width = 136,
+                    Height = 36,
                     Location = new Point(12, top),
                     Enabled = enabled,
                     Cursor = Cursors.Hand
@@ -289,15 +292,14 @@ namespace PatternFit
             btnThem = CreateActionBtn("Thêm", 2, Color.FromArgb(22, 101, 52), true);
             btnThem.Click += (s, e) => AddThongSo();
 
-            btnSua = CreateActionBtn("Sửa", 39, null, false);
-            btnSua.Font = BoldFont;
+            btnSua = CreateActionBtn("Sửa", 44, null, false);
             btnSua.Click += (s, e) => UpdateThongSo();
 
-            btnXoa = CreateActionBtn("Xóa", 76, null, false);
-            btnXoa.Font = BoldFont;
+            btnXoa = CreateActionBtn("Xóa", 86, null, false);
             btnXoa.Click += (s, e) => DeleteThongSo();
 
-            btnLamMoi = CreateActionBtn("Nhập mới", 113, null, true);
+            btnLamMoi = CreateActionBtn("Nhập mới", 128, null, true);
+            btnLamMoi.Font = MainFont;
             btnLamMoi.Click += (s, e) => ResetThongSoForm();
 
             pnlRightButtons.Controls.AddRange(new Control[] { btnThem, btnSua, btnXoa, btnLamMoi });
@@ -307,17 +309,38 @@ namespace PatternFit
 
             grpThongSo.Controls.Add(tlpMain);
 
-            // Hỗ trợ nhấn Enter để lưu nhanh trên tất cả ô nhập
-            Control[] inputControls = { txtTenThongSo, numTsBanDau, numTsTrenRap, numDoThucTe, numDoCo, numDoTieuHao };
-            foreach (var ctrl in inputControls)
+            // =================================================================
+            // ĐIỀU HƯỚNG PHÍM ENTER: CHUYỂN LẦN LƯỢT QUA TỪNG Ô NHẬP
+            // =================================================================
+            Control[] orderedInputs =
             {
-                ctrl.KeyDown += (s, e) =>
+                txtTenThongSo,
+                numTsBanDau,
+                numTsTrenRap,
+                numDoThucTe,
+                numDoCo,
+                numDoTieuHao
+            };
+
+            for (int i = 0; i < orderedInputs.Length; i++)
+            {
+                int currentIndex = i;
+                orderedInputs[i].KeyDown += (s, e) =>
                 {
                     if (e.KeyCode == Keys.Enter)
                     {
                         e.SuppressKeyPress = true;
-                        if (_selectedThongSoId == null) AddThongSo();
-                        else UpdateThongSo();
+                        e.Handled = true;
+                        if (currentIndex < orderedInputs.Length - 1)
+                        {
+                            orderedInputs[currentIndex + 1].Focus();
+                        }
+                        else
+                        {
+                            // Tại ô cuối cùng (Độ tiêu hao), nhấn Enter sẽ thực hiện lưu
+                            if (_selectedThongSoId == null) AddThongSo();
+                            else UpdateThongSo();
+                        }
                     }
                 };
             }
@@ -328,7 +351,7 @@ namespace PatternFit
             Panel pnlGrid = new Panel
             {
                 Dock = DockStyle.Fill,
-                Padding = new Padding(12, 8, 12, 12)
+                Padding = new Padding(14, 10, 14, 14)
             };
 
             dgvThongSo = new DataGridView
@@ -336,6 +359,7 @@ namespace PatternFit
                 Dock = DockStyle.Fill,
                 Font = MainFont,
                 BackgroundColor = Color.White,
+                GridColor = Color.FromArgb(203, 213, 225),
                 BorderStyle = BorderStyle.FixedSingle,
                 AllowUserToAddRows = false,
                 AllowUserToDeleteRows = false,
@@ -347,13 +371,21 @@ namespace PatternFit
                 EnableHeadersVisualStyles = false
             };
 
+            // Thiết lập màu sắc tương phản rõ nét giữa Tiêu đề cột, Hàng thường và Hàng được chọn
             dgvThongSo.ColumnHeadersDefaultCellStyle.Font = HeaderFont;
-            dgvThongSo.ColumnHeadersDefaultCellStyle.BackColor = Color.FromArgb(230, 236, 245);
-            dgvThongSo.ColumnHeadersDefaultCellStyle.ForeColor = Color.Black;
+            dgvThongSo.ColumnHeadersDefaultCellStyle.BackColor = Color.FromArgb(30, 58, 95);
+            dgvThongSo.ColumnHeadersDefaultCellStyle.ForeColor = Color.White;
+            dgvThongSo.ColumnHeadersDefaultCellStyle.SelectionBackColor = Color.FromArgb(30, 58, 95);
+            dgvThongSo.ColumnHeadersDefaultCellStyle.SelectionForeColor = Color.White;
             dgvThongSo.ColumnHeadersDefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter;
-            dgvThongSo.ColumnHeadersHeight = 44;
-            dgvThongSo.RowTemplate.Height = 32;
+            dgvThongSo.ColumnHeadersHeight = 50;
+
+            dgvThongSo.DefaultCellStyle.BackColor = Color.White;
+            dgvThongSo.DefaultCellStyle.ForeColor = Color.FromArgb(15, 23, 42);
+            dgvThongSo.DefaultCellStyle.SelectionBackColor = Color.FromArgb(219, 234, 254);
+            dgvThongSo.DefaultCellStyle.SelectionForeColor = Color.FromArgb(15, 23, 42);
             dgvThongSo.AlternatingRowsDefaultCellStyle.BackColor = Color.FromArgb(248, 250, 252);
+            dgvThongSo.RowTemplate.Height = 36;
 
             SetupGridColumns();
             dgvThongSo.CellClick += DgvThongSo_CellClick;
@@ -370,16 +402,16 @@ namespace PatternFit
             dgvThongSo.Columns.Clear();
 
             var colId = new DataGridViewTextBoxColumn { Name = "Id", HeaderText = "ID", Visible = false };
-            var colTen = new DataGridViewTextBoxColumn { Name = "TenThongSo", HeaderText = "Tên thông số", FillWeight = 130, MinimumWidth = 140 };
-            var colBanDau = new DataGridViewTextBoxColumn { Name = "TsBanDau", HeaderText = "TS ban đầu\n(cm)", FillWeight = 85, MinimumWidth = 90 };
-            var colTrenRap = new DataGridViewTextBoxColumn { Name = "TsTrenRap", HeaderText = "TS đo trên Rập\n(cm)", FillWeight = 95, MinimumWidth = 100 };
-            var colLech1 = new DataGridViewTextBoxColumn { Name = "LechRapBanDau", HeaderText = "Độ lệch Rập/Ban đầu\n(cm)", FillWeight = 115, MinimumWidth = 120 };
-            var colThucTe = new DataGridViewTextBoxColumn { Name = "DoThucTe", HeaderText = "TS đo thực tế\n(cm)", FillWeight = 95, MinimumWidth = 100 };
-            var colLech2 = new DataGridViewTextBoxColumn { Name = "LechRapThucTe", HeaderText = "Độ lệch Rập/Thực tế\n(cm)", FillWeight = 115, MinimumWidth = 120 };
-            var colDoCo = new DataGridViewTextBoxColumn { Name = "DoCo", HeaderText = "Độ co\n(%)", FillWeight = 75, MinimumWidth = 80 };
-            var colTieuHao = new DataGridViewTextBoxColumn { Name = "DoTieuHao", HeaderText = "Độ tiêu hao\n(cm)", FillWeight = 85, MinimumWidth = 90 };
-            var colTarget = new DataGridViewTextBoxColumn { Name = "Target", HeaderText = "Target\n(cm)", FillWeight = 90, MinimumWidth = 95 };
-            var colDieuChinh = new DataGridViewTextBoxColumn { Name = "CanDieuChinh", HeaderText = "Cần điều chỉnh\n(cm)", FillWeight = 100, MinimumWidth = 105 };
+            var colTen = new DataGridViewTextBoxColumn { Name = "TenThongSo", HeaderText = "Tên thông số", FillWeight = 135, MinimumWidth = 150 };
+            var colBanDau = new DataGridViewTextBoxColumn { Name = "TsBanDau", HeaderText = "TS ban đầu\n(cm)", FillWeight = 85, MinimumWidth = 95 };
+            var colTrenRap = new DataGridViewTextBoxColumn { Name = "TsTrenRap", HeaderText = "TS đo trên Rập\n(cm)", FillWeight = 95, MinimumWidth = 105 };
+            var colLech1 = new DataGridViewTextBoxColumn { Name = "LechRapBanDau", HeaderText = "Độ lệch Rập/Ban đầu\n(cm)", FillWeight = 115, MinimumWidth = 125 };
+            var colThucTe = new DataGridViewTextBoxColumn { Name = "DoThucTe", HeaderText = "TS đo thực tế\n(cm)", FillWeight = 95, MinimumWidth = 105 };
+            var colLech2 = new DataGridViewTextBoxColumn { Name = "LechRapThucTe", HeaderText = "Độ lệch Rập/Thực tế\n(cm)", FillWeight = 115, MinimumWidth = 125 };
+            var colDoCo = new DataGridViewTextBoxColumn { Name = "DoCo", HeaderText = "Độ co\n(%)", FillWeight = 75, MinimumWidth = 85 };
+            var colTieuHao = new DataGridViewTextBoxColumn { Name = "DoTieuHao", HeaderText = "Độ tiêu hao\n(cm)", FillWeight = 85, MinimumWidth = 95 };
+            var colTarget = new DataGridViewTextBoxColumn { Name = "Target", HeaderText = "Target\n(cm)", FillWeight = 90, MinimumWidth = 100 };
+            var colDieuChinh = new DataGridViewTextBoxColumn { Name = "CanDieuChinh", HeaderText = "Cần điều chỉnh\n(cm)", FillWeight = 100, MinimumWidth = 110 };
 
             dgvThongSo.Columns.AddRange(new DataGridViewColumn[]
             {
@@ -599,7 +631,7 @@ namespace PatternFit
             _headerFont = headerFont;
 
             Text = "Quản lý Mã hàng";
-            Size = new Size(780, 500);
+            Size = new Size(880, 560);
             FormBorderStyle = FormBorderStyle.FixedDialog;
             MaximizeBox = false;
             MinimizeBox = false;
@@ -618,22 +650,22 @@ namespace PatternFit
                 Text = "Thông tin Mã hàng",
                 Font = _boldFont,
                 Dock = DockStyle.Top,
-                Height = 128,
-                Padding = new Padding(10)
+                Height = 148,
+                Padding = new Padding(12)
             };
 
-            Label lblCode = new Label { Text = "Mã hàng:", Font = _mainFont, AutoSize = true, Location = new Point(16, 34) };
-            txtCode = new TextBox { Font = _mainFont, Width = 210, Location = new Point(92, 30) };
+            Label lblCode = new Label { Text = "Mã hàng:", Font = _mainFont, AutoSize = true, Location = new Point(18, 38) };
+            txtCode = new TextBox { Font = _mainFont, Width = 230, Location = new Point(108, 34) };
 
-            Label lblNgay = new Label { Text = "Ngày thêm:", Font = _mainFont, AutoSize = true, Location = new Point(320, 34) };
+            Label lblNgay = new Label { Text = "Ngày thêm:", Font = _mainFont, AutoSize = true, Location = new Point(360, 38) };
             dtpNgayThem = new DateTimePicker
             {
                 Font = _mainFont,
                 Format = DateTimePickerFormat.Custom,
                 CustomFormat = "yyyy-MM-dd",
                 Value = DateTime.Now,
-                Width = 135,
-                Location = new Point(408, 30)
+                Width = 155,
+                Location = new Point(465, 34)
             };
 
             chkSuDung = new CheckBox
@@ -642,24 +674,47 @@ namespace PatternFit
                 Font = _boldFont,
                 Checked = true,
                 AutoSize = true,
-                Location = new Point(570, 33)
+                Location = new Point(645, 36)
             };
 
-            btnThem = new Button { Text = "Thêm", Font = _boldFont, Width = 85, Height = 30, Location = new Point(16, 76) };
+            btnThem = new Button
+            {
+                Text = "Thêm",
+                Font = _boldFont,
+                Width = 96,
+                Height = 34,
+                Location = new Point(18, 90),
+                BackColor = Color.FromArgb(22, 101, 52),
+                ForeColor = Color.White,
+                FlatStyle = FlatStyle.Flat,
+                Cursor = Cursors.Hand
+            };
+            btnThem.FlatAppearance.BorderSize = 0;
             btnThem.Click += (s, e) => AddItem();
 
-            btnSua = new Button { Text = "Sửa", Font = _boldFont, Width = 85, Height = 30, Location = new Point(109, 76), Enabled = false };
+            btnSua = new Button { Text = "Sửa", Font = _boldFont, Width = 96, Height = 34, Location = new Point(122, 90), Enabled = false, Cursor = Cursors.Hand };
             btnSua.Click += (s, e) => UpdateItem();
 
-            btnXoa = new Button { Text = "Xóa", Font = _boldFont, Width = 85, Height = 30, Location = new Point(202, 76), Enabled = false };
+            btnXoa = new Button { Text = "Xóa", Font = _boldFont, Width = 96, Height = 34, Location = new Point(226, 90), Enabled = false, Cursor = Cursors.Hand };
             btnXoa.Click += (s, e) => DeleteItem();
 
-            btnMoi = new Button { Text = "Nhập mới", Font = _mainFont, Width = 90, Height = 30, Location = new Point(295, 76) };
+            btnMoi = new Button { Text = "Nhập mới", Font = _mainFont, Width = 104, Height = 34, Location = new Point(330, 90), Cursor = Cursors.Hand };
             btnMoi.Click += (s, e) => ResetForm();
 
-            Label lblSearch = new Label { Text = "Tìm kiếm:", Font = _mainFont, AutoSize = true, Location = new Point(435, 82) };
-            txtTimKiem = new TextBox { Font = _mainFont, Width = 230, Location = new Point(512, 78) };
+            Label lblSearch = new Label { Text = "Tìm kiếm:", Font = _mainFont, AutoSize = true, Location = new Point(470, 96) };
+            txtTimKiem = new TextBox { Font = _mainFont, Width = 280, Location = new Point(560, 92) };
             txtTimKiem.TextChanged += (s, e) => LoadData();
+
+            // Enter trong ô Mã hàng sẽ lưu nhanh
+            txtCode.KeyDown += (s, e) =>
+            {
+                if (e.KeyCode == Keys.Enter)
+                {
+                    e.SuppressKeyPress = true;
+                    if (_selectedId == null) AddItem();
+                    else UpdateItem();
+                }
+            };
 
             grpInput.Controls.AddRange(new Control[]
             {
@@ -667,13 +722,15 @@ namespace PatternFit
                 btnThem, btnSua, btnXoa, btnMoi, lblSearch, txtTimKiem
             });
 
-            Panel pnlGrid = new Panel { Dock = DockStyle.Fill, Padding = new Padding(10) };
+            Panel pnlGrid = new Panel { Dock = DockStyle.Fill, Padding = new Padding(12) };
 
             dgvMaHang = new DataGridView
             {
                 Dock = DockStyle.Fill,
                 Font = _mainFont,
                 BackgroundColor = Color.White,
+                GridColor = Color.FromArgb(203, 213, 225),
+                BorderStyle = BorderStyle.FixedSingle,
                 AllowUserToAddRows = false,
                 ReadOnly = true,
                 SelectionMode = DataGridViewSelectionMode.FullRowSelect,
@@ -683,10 +740,21 @@ namespace PatternFit
                 EnableHeadersVisualStyles = false
             };
 
+            // Thiết lập màu sắc tương phản cao cho bảng Mã hàng (tiêu đề xanh đậm chữ trắng, hàng xen kẽ rõ nét)
             dgvMaHang.ColumnHeadersDefaultCellStyle.Font = _headerFont;
-            dgvMaHang.ColumnHeadersDefaultCellStyle.BackColor = Color.FromArgb(230, 236, 245);
-            dgvMaHang.ColumnHeadersHeight = 34;
-            dgvMaHang.RowTemplate.Height = 28;
+            dgvMaHang.ColumnHeadersDefaultCellStyle.BackColor = Color.FromArgb(30, 58, 95);
+            dgvMaHang.ColumnHeadersDefaultCellStyle.ForeColor = Color.White;
+            dgvMaHang.ColumnHeadersDefaultCellStyle.SelectionBackColor = Color.FromArgb(30, 58, 95);
+            dgvMaHang.ColumnHeadersDefaultCellStyle.SelectionForeColor = Color.White;
+            dgvMaHang.ColumnHeadersDefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter;
+            dgvMaHang.ColumnHeadersHeight = 40;
+
+            dgvMaHang.DefaultCellStyle.BackColor = Color.White;
+            dgvMaHang.DefaultCellStyle.ForeColor = Color.FromArgb(15, 23, 42);
+            dgvMaHang.DefaultCellStyle.SelectionBackColor = Color.FromArgb(219, 234, 254);
+            dgvMaHang.DefaultCellStyle.SelectionForeColor = Color.FromArgb(15, 23, 42);
+            dgvMaHang.AlternatingRowsDefaultCellStyle.BackColor = Color.FromArgb(248, 250, 252);
+            dgvMaHang.RowTemplate.Height = 34;
 
             dgvMaHang.Columns.Add(new DataGridViewTextBoxColumn { Name = "Id", Visible = false });
             dgvMaHang.Columns.Add(new DataGridViewTextBoxColumn { Name = "Code", HeaderText = "Mã hàng", FillWeight = 150 });
@@ -709,12 +777,18 @@ namespace PatternFit
             var list = DatabaseHelper.GetMaHangList(keyword: txtTimKiem.Text, onlyActive: false);
             foreach (var item in list)
             {
-                dgvMaHang.Rows.Add(
+                int rowIdx = dgvMaHang.Rows.Add(
                     item.Id,
                     item.Code,
                     item.CreatedDate,
                     item.IsActive ? "Sử dụng" : "Không sử dụng"
                 );
+
+                // Tô màu chữ trạng thái để phân biệt nhanh
+                dgvMaHang.Rows[rowIdx].Cells["IsActive"].Style.ForeColor = item.IsActive
+                    ? Color.FromArgb(22, 101, 52)
+                    : Color.FromArgb(153, 27, 27);
+                dgvMaHang.Rows[rowIdx].Cells["IsActive"].Style.Font = _boldFont;
             }
             dgvMaHang.ClearSelection();
         }
