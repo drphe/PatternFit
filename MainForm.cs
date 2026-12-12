@@ -253,7 +253,7 @@ namespace PatternFit
 
             Label lblNoteDoCo = new Label
             {
-                Text = "* Ghi chú Độ Co (%): Số dương (+) là vải co, số âm (-) là vải dãn. Độ tiêu hao mặc định là 0.2 cm. (Nhấn Enter để chuyển ô tiếp theo)",
+                Text = "* Ghi chú Độ Co (%): Số dương (+) là vải co, số âm (-) là vải dãn. Độ tiêu hao mặc định là 0.2 cm. (Nhấn Enter để chuyển ô tiếp theo)\n Công thức tính nhanh Target = 2x TS trên rập - TS thực tế - Ts ban đầu x Độ co (%) + Độ tiêu hao",
                 Font = NoteFont,
                 ForeColor = Color.FromArgb(153, 27, 27),
                 AutoSize = true,
@@ -408,7 +408,7 @@ namespace PatternFit
             var colTrenRap = new DataGridViewTextBoxColumn { Name = "TsTrenRap", HeaderText = "TS đo trên Rập\n(cm)", FillWeight = 95, MinimumWidth = 105 };
             var colLech1 = new DataGridViewTextBoxColumn { Name = "LechRapBanDau", HeaderText = "Độ lệch Rập/Ban đầu\n(cm)", FillWeight = 115, MinimumWidth = 125 };
             var colThucTe = new DataGridViewTextBoxColumn { Name = "DoThucTe", HeaderText = "TS đo thực tế\n(cm)", FillWeight = 95, MinimumWidth = 105 };
-            var colLech2 = new DataGridViewTextBoxColumn { Name = "LechRapThucTe", HeaderText = "Độ lệch Rập/Thực tế\n(cm)", FillWeight = 115, MinimumWidth = 125 };
+            var colLech2 = new DataGridViewTextBoxColumn { Name = "LechRapThucTe", HeaderText = "Độ lệch Thực tế/Rập\n(cm)", FillWeight = 115, MinimumWidth = 125 };
             var colDoCo = new DataGridViewTextBoxColumn { Name = "DoCo", HeaderText = "Độ co\n(%)", FillWeight = 75, MinimumWidth = 85 };
             var colTieuHao = new DataGridViewTextBoxColumn { Name = "DoTieuHao", HeaderText = "Độ tiêu hao\n(cm)", FillWeight = 85, MinimumWidth = 95 };
             var colTarget = new DataGridViewTextBoxColumn { Name = "Target", HeaderText = "Target\n(cm)", FillWeight = 90, MinimumWidth = 100 };
